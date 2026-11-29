@@ -175,15 +175,15 @@ export function replaySection(escape: (value: unknown) => string): string {
             ${list
               .map(
                 (row) => `<tr>
-                  <td>${escape(row.set)}</td>
-                  <td>${escape(row.scenario)}</td>
-                  <td>${escape(row.itemId)}</td>
-                  <td>${row.bytes} B / ${row.photoBytes} photo B</td>
-                  <td><span class="pill ${OUTCOME_CLASS[row.outcome]}">${escape(row.outcome)}</span>${
+                  <td data-label="Set">${escape(row.set)}</td>
+                  <td data-label="Note">${escape(row.scenario)}</td>
+                  <td data-label="Item">${escape(row.itemId)}</td>
+                  <td data-label="Sent">${row.bytes} B / ${row.photoBytes} photo B</td>
+                  <td data-label="What happened"><span class="pill ${OUTCOME_CLASS[row.outcome]}">${escape(row.outcome)}</span>${
                     row.reason ? `<br><span class="small">${escape(row.reason)}</span>` : ""
                   }</td>
-                  <td>${escape(row.verdict)}</td>
-                  <td>${escape(row.expected)}${row.matchedKey ? "" : " (differs)"}</td>
+                  <td data-label="Recorded">${escape(row.verdict)}</td>
+                  <td data-label="Key">${escape(row.expected)}${row.matchedKey ? "" : " (differs)"}</td>
                 </tr>`,
               )
               .join("")}

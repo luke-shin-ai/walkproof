@@ -1345,3 +1345,28 @@ tbody tr:last-child td {
   opacity: 0.55;
   cursor: default;
 }
+
+/* A phone reads the replay as one block per call, not as seven tight columns */
+@media (max-width: 640px) {
+  .replay-table {
+    min-width: 0;
+  }
+  .replay-table thead {
+    display: none;
+  }
+  .replay-table tbody tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .replay-table td {
+    display: block;
+    border: 0;
+    padding: 2px 8px;
+  }
+  .replay-table td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: #5b6472;
+  }
+}
