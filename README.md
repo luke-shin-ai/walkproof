@@ -235,6 +235,11 @@ the commands that reproduce the run.
 | photo bytes to the cloud | 0 | 0 | 0 | 0 | 0 |
 | request bytes to the cloud | 0 | 943 | 0 | 0 | 2,904 |
 
+The `cloud answers the gate refused` row counts the first pass only (1 of its 2
+calls) and the ten cloud path notes (0 of their 6 calls); with the second pass,
+which refused 2 of its 5 calls at the gate and lost 1 to the 30 s limit, the
+session total is 4 refused answers, 3 by the gate and 1 timeout.
+
 Both product arms recorded 0 photo bytes, and the table above is what they
 measured. After this run the record labels were made explicit (`On-device model`
 and `Rule parser` instead of one device label) and the cloud line began masking
@@ -246,11 +251,11 @@ baseline of 2026-11-23, kept as a comparison, described above and in the
 
 The second pass of the same forty notes, in the same session, agreed with the key
 on 37 of 40 on the device and 38 of 40 through the hybrid; the two hybrid misses
-in that pass were S22 and S38, both cloud answers the gate refused, and S38's
-call hit the 30 s limit and was recorded at review. Comparing the first pass with
-the second, the device arm recorded a different verdict on 7 of 40 items (S01,
-S06, S10, S21, S22, S25, S34) and the hybrid on 2 of 40 (S22, S38). That is a
-different comparison from the first pass alone, where the device and the hybrid
+in that pass were S22 (refused by the gate) and S38 (the call hit the 30 s
+limit), and both stayed at review. Comparing the first pass with the second, the
+device arm recorded a different verdict on 7 of 40 items (S01, S06, S10, S21,
+S22, S25, S34) and the hybrid on 2 of 40 (S22, S38). That is a different
+comparison from the first pass alone, where the device and the hybrid
 differed on 6 of 40 items (S01, S06, S22, S25, S33, S34): one count compares an
 arm with itself across passes, the other compares the two arms inside one pass. One
 arm moving seven items between passes is wider than the 6 item gap between the
