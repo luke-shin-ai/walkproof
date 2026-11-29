@@ -1316,6 +1316,7 @@ tbody tr:last-child td {
 }
 .replay-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
   font-size: 0.85rem;
 }
