@@ -13,13 +13,13 @@ import{$ as e,A as t,C as n,D as r,E as i,F as a,G as o,H as s,I as c,J as l,K a
           <thead><tr><th>Set</th><th>Note</th><th>Item</th><th>Sent</th><th>What happened</th><th>Recorded</th><th>Key</th></tr></thead>
           <tbody>
             ${t.map(t=>`<tr>
-                  <td>${e(t.set)}</td>
-                  <td>${e(t.scenario)}</td>
-                  <td>${e(t.itemId)}</td>
-                  <td>${t.bytes} B / ${t.photoBytes} photo B</td>
-                  <td><span class="pill ${er[t.outcome]}">${e(t.outcome)}</span>${t.reason?`<br><span class="small">${e(t.reason)}</span>`:``}</td>
-                  <td>${e(t.verdict)}</td>
-                  <td>${e(t.expected)}${t.matchedKey?``:` (differs)`}</td>
+                  <td data-label="Set">${e(t.set)}</td>
+                  <td data-label="Note">${e(t.scenario)}</td>
+                  <td data-label="Item">${e(t.itemId)}</td>
+                  <td data-label="Sent">${t.bytes} B / ${t.photoBytes} photo B</td>
+                  <td data-label="What happened"><span class="pill ${er[t.outcome]}">${e(t.outcome)}</span>${t.reason?`<br><span class="small">${e(t.reason)}</span>`:``}</td>
+                  <td data-label="Recorded">${e(t.verdict)}</td>
+                  <td data-label="Key">${e(t.expected)}${t.matchedKey?``:` (differs)`}</td>
                 </tr>`).join(``)}
           </tbody>
         </table>
