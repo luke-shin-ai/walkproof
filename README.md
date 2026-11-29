@@ -28,9 +28,10 @@ Two choices in this build are deliberate, and a reviewer asks about both first.
   URL fragment, runs the device job on the browser's own model, and says above
   the checklist which of the two builds it is. Above the checklist it also prints
   the recorded run, 13 cloud calls to `gemini-4-hydrogen`, 4 refused, 6,282 bytes
-  of typed summary and 0 photo bytes, next to this copy's own counters, so the
-  recorded session and the live copy are read together and not mistaken for one
-  another.
+  of typed summary and 0 photo bytes. The refusal split is named there too, 3 by
+  the gate and 1 timeout, and the page offers to replay those calls from its own
+  result file, next to this copy's own counters, so the recorded session and the
+  live copy are read together and not mistaken for one another.
 - `PREFER_ON_DEVICE` is not used, and that is what makes the gate countable. The
   SDK's automatic fallback picks the arm per browser, so the two paths merge in
   one run: a browser with the model answers on the device, the cloud's share of
@@ -38,7 +39,7 @@ Two choices in this build are deliberate, and a reviewer asks about both first.
   the cloud one. Each arm here is fixed with `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD`,
   the answer carries the source the SDK reports, the badge is exact, and a
   refusal is a number. In the measured session the cloud was asked 13 times and
-  the gate refused 4 answers.
+  refused 4 answers, 3 by the gate, 1 timeout.
 
 - Live app: https://luke-shin-ai.github.io/walkproof/
 - Forty observation measurement: https://luke-shin-ai.github.io/walkproof/bench/
@@ -264,7 +265,7 @@ contradicted the on-device finding. In the second pass S09 and S29 were accepted
 and settled to pass, S22 and S27 were refused, and S38 lost its call to the 30 s
 limit and was recorded at review. So the one item the cloud gained in the first
 pass was not gained in the second, and the record never moved further than the
-evidence: four refusals and one timeout in the session, no settled review item
+evidence: three refusals and one timeout in the session, no settled review item
 that the key calls review, and no photo sent.
 
 On the ten cloud path notes the device alone recorded 7 of 10 (O01 and O07 at
@@ -274,10 +275,11 @@ the key. The two control notes, O09 and O10, are the ones where a confident clou
 answer would over-claim: both answers were accepted as findings, and the pack
 still recorded review on both, as the key says, so neither was settled.
 
-Across the session the cloud made 13 calls and the gate refused 4 answers. The
-typed summaries came to 6,282 bytes across those 13 calls, which is 943 bytes in
-the first pass, 2,435 in the second and 2,904 in the open cloud path set, and no
-photo byte left the browser in either product path. This session did not run the
+Across the session the cloud made 13 calls and refused 4 answers, 3 by the gate
+and 1 timeout. The typed summaries came to 6,282 bytes across those 13 calls,
+which is 943 bytes in the first pass, 2,435 in the second and 2,904 in the open
+cloud path set, and no photo byte left the browser in either product path. This
+session did not run the
 cloud only baseline, so it sent no photo at all.
 
 ## Reproduce a measured run

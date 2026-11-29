@@ -66,7 +66,9 @@ describe("the device arm", () => {
     expect(result.metrics.cloudCalls).toBe(0);
     expect(result.metrics.cloudPhotoBytes).toBe(0);
     expect(result.metrics.offlineShare).toBe(100);
-    expect(result.metrics.totalMs).toBeGreaterThan(0);
+    // Each item latency is rounded to whole milliseconds, so a fast machine can sum to 0.
+    expect(result.metrics.totalMs).toBeGreaterThanOrEqual(0);
+    expect(result.items.every((entry) => entry.latencyMs >= 0)).toBe(true);
   });
 });
 

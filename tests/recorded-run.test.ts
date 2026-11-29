@@ -21,6 +21,8 @@ interface ArmMetrics {
 interface CloudRow {
   cloudCalled: boolean;
   cloudModel: string | null;
+  gate: string;
+  gateReasons: string[];
 }
 
 const result = JSON.parse(await readFile(RESULT, "utf8")) as {
@@ -68,7 +70,19 @@ describe("the recorded run the pages quote", () => {
   });
 
   it("reads as one line with the four numbers in it", () => {
-    expect(RECORDED_NUMBERS).toBe("13 cloud calls / 4 refused / 6,282 summary bytes / 0 photo bytes");
+    expect(RECORDED_NUMBERS).toBe(
+      "13 cloud calls / 4 refused (3 by the gate, 1 timeout) / 6,282 summary bytes / 0 photo bytes",
+    );
     expect(RECORDED_LINE).toBe(`Recorded run, 2026-11-25: ${RECORDED_NUMBERS}`);
+    expect(RECORDED_RUN.refusedByGate + RECORDED_RUN.timedOut).toBe(RECORDED_RUN.refused);
+    const refusedRows = [
+      ...result.items.hybrid,
+      ...result.items.hybrid_rerun,
+      ...result.open.items.hybrid,
+    ].filter((row) => row.cloudCalled && row.gate === "refused");
+    expect(refusedRows.length).toBe(RECORDED_RUN.refused);
+    expect(refusedRows.filter((row) => /in time/i.test(row.gateReasons[0] ?? "")).length).toBe(
+      RECORDED_RUN.timedOut,
+    );
   });
 });

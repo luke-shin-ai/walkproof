@@ -17,6 +17,7 @@ import { ledgerCsv, reportModel, summarize, type WalkSummary } from "./ledger";
 import { preparePhoto } from "./photo";
 import { processItem, type PipelineDeps, type Stage } from "./pipeline";
 import { RECORDED_LINE, RECORDED_RUN } from "./recorded";
+import { loadReplay, replayLoaded, replaySection } from "./replay";
 import { verifyCloudAnswer } from "./rules/verify";
 import { DEFAULT_PACK, clauseText, findItem, type PackOrigin, type RulePack } from "./rules/pack";
 import { clearWalk, deleteCapture, loadObservations, putCapture, saveObservation, type QueuedCapture } from "./storage/queue";
@@ -382,7 +383,7 @@ function badgeRow(): string {
     `<span class="badge" title="${esc(state.deviceDetail || "The on-device model structures the note when the device has it.")}">${esc(deviceLabel)}</span>`,
     `<span class="badge">${esc(cloud)}</span>`,
     state.firebaseReady ? appCheckBadge() : "",
-    `<span class="badge recorded" title="The session of ${RECORDED_RUN.date} run by this code with Firebase values. The summary card counts this copy's own walkthrough.">recorded run ${RECORDED_RUN.calls} calls / ${RECORDED_RUN.refused} refused</span>`,
+    `<span class="badge recorded" title="The session of ${RECORDED_RUN.date} run by this code with Firebase values. Four answers came back refused, ${RECORDED_RUN.refusedByGate} by the gate and ${RECORDED_RUN.timedOut} that got no answer in time. The summary card counts this copy's own walkthrough.">recorded run ${RECORDED_RUN.calls} calls / ${RECORDED_RUN.refused} refused (${RECORDED_RUN.refusedByGate} gate, ${RECORDED_RUN.timedOut} timeout)</span>`,
     `<span class="badge">${net}</span>`,
   ].join("");
 }
@@ -518,7 +519,7 @@ function summaryCard(): string {
         <span>${
           state.firebaseReady
             ? "The four counters below count this copy's own walkthrough."
-            : "The four counters below count this copy's own walkthrough. They stay at 0 here because this build carries no Firebase project."
+            : "The counters below count this copy's own walkthrough. Its cloud counters stay at 0 because this build carries no Firebase project."
         }</span>
       </p>
       <ul class="facts">
@@ -740,14 +741,20 @@ function render(): void {
     <div class="reviewer-wrap"${state.firebaseReady ? ' hidden' : ""}>
       <div class="reviewer">
         <p class="reviewer-record">
-          <strong>Recorded run, ${RECORDED_RUN.date}:</strong> a build of this code with Firebase values made ${RECORDED_RUN.calls} cloud calls to ${esc(RECORDED_RUN.model)} through <code>firebase/ai</code>, the gate refused ${RECORDED_RUN.refused} answers, ${RECORDED_RUN.summaryBytes.toLocaleString("en-US")} bytes of typed summary left the browser and ${RECORDED_RUN.photoBytes} photo bytes did. This copy carries no Firebase project, so the counters under the checklist stay at 0.
+          <strong>Recorded run, ${RECORDED_RUN.date}:</strong> a build of this code with Firebase values made ${RECORDED_RUN.calls} cloud calls to ${esc(RECORDED_RUN.model)} through <code>firebase/ai</code>, sent ${RECORDED_RUN.summaryBytes.toLocaleString("en-US")} bytes of typed summary and ${RECORDED_RUN.photoBytes} photo bytes, and ${RECORDED_RUN.refused} answers came back refused, ${RECORDED_RUN.refusedByGate} by the gate and ${RECORDED_RUN.timedOut} that got no answer in time. This published copy has no Firebase project, so it makes no cloud call.
         </p>
-        <p>
-        <span class="reviewer-label">Reviewing without #config</span>
-        This published build carries no Firebase project, because the rules keep production keys out of the repository, the submission form and the testing instructions, so notes here are structured by this browser's own Gemini Nano or by the rule parser. A build made with Firebase values calls <code>firebase/ai</code> with <code>ONLY_ON_DEVICE</code> for the note and <code>ONLY_IN_CLOUD</code> for the cloud answer, and starts App Check on the reCAPTCHA Enterprise site key for the domain, or on a debug token when only that is available; the configured build run on 2026-11-25 read <code>app check: on</code>, and its cloud record came back as <code>gemini-4-hydrogen</code> with <code>inference source in_cloud</code>, 472 bytes of typed summary and 0 photo bytes. The README section <a href="https://github.com/luke-shin-ai/walkproof#firebase-ai-logic-at-runtime-and-app-check">Firebase AI Logic at runtime and App Check</a> and <code>scripts/read-configured-build.py</code> reproduce it.
-        </p>
+        <div class="reviewer-actions">
+          <button class="primary" id="run-demo-top" ${state.busyAll ? "disabled" : ""}>${state.busyAll ? "Running the sample walkthrough..." : "1. Run the sample walkthrough here"}</button>
+          <button id="replay-run" ${replayLoaded() ? "disabled" : ""}>${replayLoaded() ? "Recorded run shown below" : `2. Replay the ${RECORDED_RUN.calls} recorded cloud calls`}</button>
+        </div>
+        <details>
+          <summary>Why this copy has no Firebase project</summary>
+          <p>The rules keep production keys out of the repository, the submission form and the testing instructions, so notes here are structured by this browser's own Gemini Nano or by the rule parser. A build made with Firebase values calls <code>firebase/ai</code> with <code>ONLY_ON_DEVICE</code> for the note and <code>ONLY_IN_CLOUD</code> for the cloud answer, and starts App Check on the reCAPTCHA Enterprise site key or on a debug token; the configured build run on 2026-11-25 read <code>app check: on</code> and its cloud record came back with <code>inference source in_cloud</code>. The README section <a href="https://github.com/luke-shin-ai/walkproof#firebase-ai-logic-at-runtime-and-app-check">Firebase AI Logic at runtime and App Check</a> and <code>scripts/read-configured-build.py</code> reproduce it.</p>
+        </details>
       </div>
     </div>
+
+    ${replaySection(esc)}
 
     <div class="shell">
       <main class="walk">
@@ -853,6 +860,13 @@ function bind(): void {
   });
 
   document.querySelector("#run-demo")?.addEventListener("click", () => void runDemo());
+  document.querySelector("#run-demo-top")?.addEventListener("click", () => void runDemo());
+  document.querySelector("#replay-run")?.addEventListener("click", () =>
+    void loadReplay(() => {
+      render();
+      document.querySelector("#replay")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }),
+  );
   document.querySelector("#prepare-device")?.addEventListener("click", () => void prepareDevice());
   document.querySelector("#retry-cloud")?.addEventListener("click", () => void retryQueued());
   document.querySelector("#export-csv")?.addEventListener("click", exportCsv);

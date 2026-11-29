@@ -173,12 +173,36 @@ check(
   JSON.stringify(publicFile) === JSON.stringify(result),
 );
 
+const refusedRows = [
+  ...result.items.hybrid,
+  ...result.items.hybrid_rerun,
+  ...result.open.items.hybrid,
+].filter((row) => row.cloudCalled && row.gate === "refused");
+const timedOut = refusedRows.filter((row) => /in time/i.test(row.gateReasons?.[0] ?? "")).length;
+const gateRefusals = refusedRows.length - timedOut;
+const refusalSplit = `${refusals} refused (${gateRefusals} by the gate, ${timedOut} timeout)`;
+check(
+  "session refusals split into gate refusals and one timeout",
+  refusedRows.length === refusals && gateRefusals === 3 && timedOut === 1,
+  refusalSplit,
+);
+check(
+  "README session line carries the refusal split",
+  readme.includes(`${gateRefusals} by the gate`),
+  `${gateRefusals} by the gate`,
+);
+check(
+  "README session line names the timeout",
+  readme.includes(`${timedOut} timeout`),
+  `${timedOut} timeout`,
+);
+
 const benchHtml = await readFile(new URL("../bench/index.html", import.meta.url).pathname, "utf8");
 check(
   "bench page model note names the measured model and date",
   benchHtml.includes("gemini-4-hydrogen on 2026-11-25"),
 );
-const recordedLine = `${calls} cloud calls / ${refusals} refused / ${num(bytes)} summary bytes / 0 photo bytes`;
+const recordedLine = `${calls} cloud calls / ${refusalSplit} / ${num(bytes)} summary bytes / 0 photo bytes`;
 check(
   "bench first screen carries the recorded run line",
   benchHtml.includes("Recorded run, 2026-11-25 (KST)") && benchHtml.includes(recordedLine),

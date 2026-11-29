@@ -1291,3 +1291,56 @@ tbody tr:last-child td {
     min-width: 180px;
   }
 }
+
+/* Reviewer actions and the replay of the recorded run */
+.reviewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.reviewer details summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.replay {
+  max-width: 1130px;
+  margin: 0 auto 16px;
+}
+.replay h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.replay-scroll {
+  overflow-x: auto;
+}
+.replay-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.replay-table th,
+.replay-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  vertical-align: top;
+}
+.reviewer-actions button {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reviewer-actions button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.reviewer-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
